@@ -38,6 +38,10 @@ jobs:
 
       - name: Build Astro with Tailwind
         run: npm run build
+        env:
+          # the chat agent's Vercel URL; set under Settings > Secrets and variables > Actions > Variables.
+          # left unset, the site builds without the chat widget
+          PUBLIC_CHAT_URL: ${{ vars.PUBLIC_CHAT_URL }}
 
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@v3

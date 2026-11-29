@@ -11,3 +11,7 @@ _site/
 Thumbs.db
 PROJECT_TRACKER.md
 
+!.env.example
+.venv/
+__pycache__/
+agent/qdrant_data/

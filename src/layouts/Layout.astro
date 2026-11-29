@@ -14,6 +14,8 @@ const {
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+// Chat widget: local agent server in dev; in production only once PUBLIC_CHAT_URL is set
+const chatUrl = import.meta.env.DEV ? 'http://localhost:8000' : import.meta.env.PUBLIC_CHAT_URL;
 ---
 
 <!DOCTYPE html>
@@ -92,5 +94,6 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
       setupThemeToggle();
       document.addEventListener('astro:after-swap', setupThemeToggle);
     </script>
+    {chatUrl && <script is:inline src={`${chatUrl}/widget.js`} defer></script>}
   </body>
 </html>
