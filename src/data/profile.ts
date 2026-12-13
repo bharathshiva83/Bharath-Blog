@@ -59,6 +59,18 @@ export const experiences = [
 
 export const projects = [
   {
+    title: "Portfolio AI Assistant (RAG)",
+    description: "The chat assistant on this portfolio site. It answers visitors' questions about Bharath's work and links to its sources. Built as a retrieval-augmented generation (RAG) pipeline with 768-dimension Gemini embeddings and Qdrant vector search, retrieving the top 5 matches per question and handling follow-up questions. Answers are grounded in retrieved text with source links to limit hallucination, served through a FastAPI backend with Pydantic validation and a dependency-free embeddable chat widget. The site itself is built with Astro and TypeScript.",
+    tags: ["Python", "FastAPI", "Google Gemini", "Qdrant", "Astro", "TypeScript"],
+    github: "https://github.com/bharathshiva83/Bharath-Blog",
+  },
+  {
+    title: "AI News Digest Agent",
+    description: "An agent that turns 23 AI and software news sources into one digest, with every story linked to its source. Fetches feeds in parallel, filters by age and relevance, removes near-duplicate headlines, sorts stories into 8 topics and delivers them via Telegram. Optional LLM summaries go through a three-step check (names and numbers must match the source, a second model call verifies the claims, advice is rejected), falling back to quoted source text on failure. Fault-tolerant: a failed feed does not stop the run, sent stories are tracked per channel in SQLite so retries never repeat messages, and it is covered by 24 pytest tests.",
+    tags: ["Python", "Claude API", "SQLite", "GitHub Actions", "pytest"],
+    github: "https://github.com/bharathshiva83",
+  },
+  {
     title: "Facial Recognition System",
     description: "Real-time facial recognition application using InsightFace, OpenCV, and PyTorch, featuring GPU-accelerated inference, multi-face detection/tracking, live webcam support, Tkinter GUI, and known-face recognition.",
     tags: ["PyTorch", "InsightFace", "OpenCV", "CUDA", "Tkinter"],

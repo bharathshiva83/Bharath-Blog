@@ -3,6 +3,7 @@
 Run: python ingest.py
 """
 import json
+import re
 import subprocess
 import uuid
 from pathlib import Path
@@ -15,8 +16,9 @@ from store import COLLECTION, EMBED_DIM, embed, get_qdrant
 ROOT = Path(__file__).resolve().parent.parent
 BLOG_DIR = ROOT / "src" / "content" / "blog"
 PROFILE = ROOT / "src" / "data" / "profile.ts"
+RESUME_PDF = ROOT / "public" / "resume.pdf"
 SITE_URL = "https://bharathshiva83.github.io/Bharath-Blog"
-PAGE_FOR = {"personalInfo": "about", "projects": "projects"}  # every other profile section is on /resume/
+PROFILE_KEYS = {"personalInfo"}  # contact and socials only; the resume PDF is the source for everything else
 
 
 def parse_post(text):
@@ -50,6 +52,25 @@ def load_profile():
     return profile
 
 
+def resume_chunks(text):
+    """Split the resume text at its ALL-CAPS headings (SUMMARY, EXPERIENCE, ...). The part before the first one is the header."""
+    text = re.sub(r"\+?\d[\d ]{8,}\d\s*\|?", "", text)  # public chatbot: never store the phone number
+    parts, current = [], []
+    for line in text.splitlines():
+        if re.match(r"^[A-Z][A-Z ]{5,}(\s{2,}.*)?$", line.strip()) and current:
+            parts.append("\n".join(current))
+            current = []
+        current.append(line.rstrip())
+    parts.append("\n".join(current))
+    return [f"# Bharath's resume\n\n{re.sub(r' {2,}', ' ', p).strip()}" for p in parts if p.strip()]
+
+
+def load_resume():
+    # shortcut: needs the pdftotext tool (poppler) installed locally; ingest never runs on the server
+    return subprocess.run(["pdftotext", "-enc", "UTF-8", "-layout", str(RESUME_PDF), "-"], capture_output=True, text=True,
+                          encoding="utf-8", check=True).stdout
+
+
 def profile_chunks(profile):
     """One chunk per profile section, except experiences: one chunk per job, so each job is found on its own."""
     for key, value in profile.items():
@@ -71,9 +92,11 @@ def main():
             points.append(make_point(f"{path.stem}#{i}", f"# {meta['title']}\n\n{chunk}",
                                      meta["title"], f"{SITE_URL}/blog/{path.stem}/"))
 
-    for i, (key, text) in enumerate(profile_chunks(load_profile())):
-        page = PAGE_FOR.get(key, "resume")
-        points.append(make_point(f"profile:{key}#{i}", text, f"Bharath's {page.title()} page", f"{SITE_URL}/{page}/"))
+    profile = {k: v for k, v in load_profile().items() if k in PROFILE_KEYS}
+    for i, (key, text) in enumerate(profile_chunks(profile)):
+        points.append(make_point(f"profile:{key}#{i}", text, "Bharath's About page", f"{SITE_URL}/about/"))
+    for i, text in enumerate(resume_chunks(load_resume())):
+        points.append(make_point(f"resume#{i}", text, "Bharath's Resume", f"{SITE_URL}/resume/"))
 
     # shortcut: one embed call, Gemini takes up to 100 texts per call; batch when the blog passes ~100 chunks
     vectors = embed([p["text"] for p in points], "RETRIEVAL_DOCUMENT")

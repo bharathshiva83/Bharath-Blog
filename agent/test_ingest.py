@@ -32,4 +32,8 @@ from ingest import profile_chunks
 profile = {"skills": [{"a": 1}, {"b": 2}], "experiences": [{"role": "X"}, {"role": "Y"}]}
 keys = [key for key, _ in profile_chunks(profile)]
 assert keys == ["skills", "experiences", "experiences"], keys  # one chunk per job, one per other section
+from ingest import resume_chunks
+
+r = resume_chunks("NAME\n  City | +91 901 456 3447 | a@b.com\nSUMMARY\nHello.\nEDUCATION      2021 - 2025\nB.Tech")
+assert len(r) == 3 and "901" not in "".join(r) and "a@b.com" in r[0], r  # header, SUMMARY, EDUCATION; phone removed
 print("ok")
