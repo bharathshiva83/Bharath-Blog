@@ -11,7 +11,6 @@ export const personalInfo = {
   tagline: "AI & Computer Vision Engineer building real-time object detection, multi-object tracking, and edge-inference systems deployed on GPU and edge devices (Raspberry pi, NVIDIA Jetson).",
   status: "Available for roles & collaborations",
   location: "Hyderabad, India",
-  phone: "+91 901 456 3447",
   email: "palanchabharath2828@gmail.com",
   socials: {
     github: "https://github.com/bharathshiva83",
