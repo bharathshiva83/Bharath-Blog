@@ -13,7 +13,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
           {personalInfo.name}
         </h1>
         <p class="text-xs font-mono text-neutral-500 dark:text-neutral-400 mt-1">
-          {personalInfo.role} &bull; {personalInfo.location} {personalInfo.phone && `• ${personalInfo.phone}`}
+          {personalInfo.role} &bull; {personalInfo.location}
         </p>
         <div class="flex flex-wrap items-center gap-4 text-xs font-mono mt-3 text-neutral-500">
           <a href={personalInfo.socials.linkedin} target="_blank" rel="noopener noreferrer" class="hover:underline">LinkedIn ↗</a>
@@ -27,7 +27,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
         {resume.pdfUrl && (
           <a
             id="download-resume-link"
-            href={resume.pdfUrl + "?download=1"}
+            href={resume.pdfUrl + "&download=1"}
             download="Palancha_Bharath_Shiva_Resume.pdf"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 text-xs font-mono hover:opacity-90 transition-opacity cursor-pointer"
             title="Download PDF to your computer"
@@ -280,7 +280,7 @@ const baseUrl = import.meta.env.BASE_URL.replace(/\/$/, '');
               if (text) text.textContent = 'Download PDF';
             }, 1000);
           } catch (err) {
-            window.location.href = pdfUrl + '?download=1';
+            window.location.href = pdfUrl + '&download=1';
             if (text) text.textContent = 'Download PDF';
           }
         });

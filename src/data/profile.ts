@@ -25,7 +25,7 @@ export const personalInfo = {
 };
 
 export const resume = {
-  pdfUrl: "/Bharath-Blog/resume.pdf",
+  pdfUrl: "/Bharath-Blog/resume.pdf?v=20261213",
   summary: "AI/Computer Vision Engineer with 1+ year of experience building and deploying real-time object detection, multi-object tracking, and edge-inference systems. Skilled in training custom deep learning models end-to-end — dataset curation, training, and optimization for GPU and embedded edge platforms — achieving 30+ FPS real-time inference in field-validated deployments. Experienced across the full development cycle, including hardware integration, GUI development, and proof-of-concept delivery.",
   certifications: []
 };
