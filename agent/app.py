@@ -2,11 +2,13 @@
 
 Run: uvicorn app:app --reload   then open http://localhost:8000
 """
+import json
 import os
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -37,8 +39,20 @@ class ChatRequest(BaseModel):
 
 
 @app.post("/chat")
-def chat(req: ChatRequest):
+def chat(req: ChatRequest, request: Request):
     reply, sources = answer(req.question, [t.model_dump() for t in req.history])
+    # visitor log: shows up in the host's runtime logs (Vercel > Logs). Visitors are anonymous; this is all we can know.
+    # shortcut: stdout only, lost after the host's retention window; store in a DB if you want long-term history
+    h = request.headers
+    print(json.dumps({
+        "t": datetime.now(timezone.utc).isoformat(),
+        "ip": h.get("x-forwarded-for", request.client.host if request.client else "").split(",")[0].strip(),
+        "country": h.get("x-vercel-ip-country", ""),
+        "city": h.get("x-vercel-ip-city", ""),
+        "ua": h.get("user-agent", "")[:120],
+        "q": req.question,
+        "reply": reply[:300],
+    }), flush=True)
     return {"reply": reply, "sources": [{"title": t, "url": u} for t, u in sources]}
 
 
